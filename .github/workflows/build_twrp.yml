@@ -1,1 +1,69 @@
-﻿
+﻿name: Build OrangeFox Recovery (OnePlus 10 Pro ColorOS 16)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Maximize disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android
+          sudo apt-get clean
+          df -h
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3 python-is-python3 cpio aria2 repo
+
+      - name: Checkout device tree
+        uses: actions/checkout@v4
+        with:
+          path: device_tree
+
+      - name: Initialize OrangeFox 14.1 manifest
+        run: |
+          mkdir -p ~/fox_14.1 && cd ~/fox_14.1
+          git config --global user.name "Dobrukoi"
+          git config --global user.email "dobrukoi@github.com"
+          repo init --depth=1 -u https://gitlab.com/OrangeFox/sync.git -b fox_14.1
+          repo sync -c --force-sync --no-clone-bundle --no-tags -j$(nproc --all)
+          rm -rf .repo
+
+      - name: Place device tree & prebuilts
+        run: |
+          mkdir -p ~/fox_14.1/device/oneplus/op5154l1
+          cp -r device_tree/* ~/fox_14.1/device/oneplus/op5154l1/
+          chmod -R 755 ~/fox_14.1/device/oneplus/op5154l1/recovery/root/vendor/bin/
+
+      - name: Build recovery image
+        run: |
+          cd ~/fox_14.1
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export FOX_BUILD_DEVICE=op5154l1
+          export OF_MAINTAINER="Dobrukoi"
+          export OF_SCREEN_H=3216
+          export OF_STATUS_H=110
+          export OF_STATUS_INDENT_LEFT=120
+          export OF_STATUS_INDENT_RIGHT=48
+          export OF_HIDE_NOTCH=1
+          export OF_CLOCK_POS=1
+          export OF_USE_GREEN_LED=0
+          export FOX_ENABLE_APP_MANAGER=1
+          export FOX_USE_BASH_SHELL=1
+          export FOX_ASH_IS_BASH=1
+          export FOX_USE_TAR_BINARY=1
+          export FOX_USE_SED_BINARY=1
+          export FOX_USE_XZ_UTILS=1
+          export FOX_USE_ZSTD_BINARY=1
+          source build/envsetup.sh
+          lunch twrp_op5154l1-eng
+          mka recoveryimage -j$(nproc --all)
+
+      - name: Upload recovery.img
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-OnePlus10Pro-ColorOS16
+          path: ~/fox_14.1/out/target/product/op5154l1/recovery.img

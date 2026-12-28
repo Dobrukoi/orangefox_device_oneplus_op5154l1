@@ -23,14 +23,14 @@ jobs:
         with:
           path: device_tree
 
-      - name: Initialize OrangeFox 14.1 manifest
+      - name: Sync OrangeFox 12.1 sources
         run: |
-          mkdir -p ~/fox_12.1 && cd ~/fox_12.1
           git config --global user.name "Dobrukoi"
           git config --global user.email "dobrukoi@github.com"
-          repo init --depth=1 -u https://gitlab.com/OrangeFox/sync.git -b fox_12.1
-          repo sync -c --force-sync --no-clone-bundle --no-tags -j$(nproc --all)
-          rm -rf .repo
+          git clone https://gitlab.com/OrangeFox/sync.git ~/OrangeFox_sync
+          cd ~/OrangeFox_sync/sync
+          ./orangefox_sync.sh --branch 12.1 --path ~/fox_12.1
+          rm -rf ~/fox_12.1/.repo
 
       - name: Place device tree & prebuilts
         run: |
@@ -67,4 +67,3 @@ jobs:
         with:
           name: OrangeFox-OnePlus10Pro-ColorOS16
           path: ~/fox_12.1/out/target/product/op5154l1/recovery.img
-

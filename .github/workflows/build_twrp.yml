@@ -58,8 +58,10 @@ jobs:
           export FOX_USE_SED_BINARY=1
           export FOX_USE_XZ_UTILS=1
           export FOX_USE_ZSTD_BINARY=1
+          set +e
           source build/envsetup.sh
           lunch fox_op5154l1-eng
+          set -e
           mka recoveryimage -j$(nproc --all)
 
       - name: Upload recovery.img

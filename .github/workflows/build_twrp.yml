@@ -68,13 +68,16 @@ jobs:
           mka recoveryimage -j$(nproc --all)
           mkdir -p ~/artifact_out
           OUT_DIR=/home/runner/fox_12.1/out/target/product/op5154l1
-          RAMDISK=$(find "$OUT_DIR" -maxdepth 2 -name "ramdisk-recovery.*" | head -n 1)
+          HOST_BIN=/home/runner/fox_12.1/out/host/linux-x86/bin
+          ls -la "$OUT_DIR"
+          "$HOST_BIN/mkbootfs" "$OUT_DIR/recovery/root" | gzip -9 > ~/artifact_out/ramdisk.cpio.gz
           python3 /home/runner/fox_12.1/system/tools/mkbootimg/mkbootimg.py \
-            --ramdisk "$RAMDISK" \
+            --ramdisk ~/artifact_out/ramdisk.cpio.gz \
             --header_version 4 \
             --os_version 16.0.0 \
             --os_patch_level 2099-12 \
             --output ~/artifact_out/OrangeFox-op5154l1.img
+          rm -f ~/artifact_out/ramdisk.cpio.gz
           cp "$OUT_DIR"/OrangeFox-R12.0-Unofficial-op5154l1.zip ~/artifact_out/
           ls -lh ~/artifact_out/
 

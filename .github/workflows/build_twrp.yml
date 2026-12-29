@@ -30,20 +30,18 @@ jobs:
           git clone https://gitlab.com/OrangeFox/sync.git ~/OrangeFox_sync
           cd ~/OrangeFox_sync
           ./orangefox_sync.sh --branch 12.1 --path ~/fox_12.1
-          FOX_ROOT=$(find ~ -maxdepth 4 -path "*/build/envsetup.sh" | head -n 1 | sed 's|/build/envsetup.sh||')
-          echo "Found FOX_ROOT: $FOX_ROOT"
-          echo "FOX_ROOT=$FOX_ROOT" >> $GITHUB_ENV
-          rm -rf "$FOX_ROOT/.repo"
+          rm -rf ~/fox_12.1/.repo
 
       - name: Place device tree & prebuilts
         run: |
-          mkdir -p "$FOX_ROOT/device/oneplus/op5154l1"
-          cp -r device_tree/* "$FOX_ROOT/device/oneplus/op5154l1/"
-          chmod -R 755 "$FOX_ROOT/device/oneplus/op5154l1/recovery/root/vendor/bin/"
+          mkdir -p ~/fox_12.1/device/oneplus/op5154l1
+          cp -r device_tree/* ~/fox_12.1/device/oneplus/op5154l1/
+          chmod -R 755 ~/fox_12.1/device/oneplus/op5154l1/recovery/root/vendor/bin/
+          ls -la ~/fox_12.1/vendor/
 
       - name: Build recovery image
         run: |
-          cd "$FOX_ROOT"
+          cd ~/fox_12.1
           export ALLOW_MISSING_DEPENDENCIES=true
           export FOX_BUILD_DEVICE=op5154l1
           export OF_MAINTAINER="Dobrukoi"
@@ -69,4 +67,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OrangeFox-OnePlus10Pro-ColorOS16
-          path: ${{ env.FOX_ROOT }}/out/target/product/op5154l1/recovery.img
+          path: ~/fox_12.1/out/target/product/op5154l1/recovery.img

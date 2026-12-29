@@ -1,5 +1,5 @@
 ﻿PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/twrp_op5154l1.mk
+    $(LOCAL_DIR)/fox_op5154l1.mk
 
 COMMON_LUNCH_CHOICES := \
-    twrp_op5154l1-eng
+    fox_op5154l1-eng

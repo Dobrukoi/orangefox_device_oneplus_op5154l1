@@ -35,8 +35,9 @@ jobs:
       - name: Place device tree & prebuilts
         run: |
           mkdir -p ~/fox_12.1/device/oneplus/op5154l1
-          cp -r device_tree/* ~/fox_12.1/device/oneplus/op5154l1/
+          cp -r "$GITHUB_WORKSPACE/device_tree/"* ~/fox_12.1/device/oneplus/op5154l1/
           chmod -R 755 ~/fox_12.1/device/oneplus/op5154l1/recovery/root/vendor/bin/
+          ls -la ~/fox_12.1/device/oneplus/op5154l1/
 
       - name: Build recovery image
         run: |
@@ -44,6 +45,9 @@ jobs:
           export ALLOW_MISSING_DEPENDENCIES=true
           export FOX_BUILD_DEVICE=op5154l1
           export OF_MAINTAINER="Dobrukoi"
+          export TW_THEME=portrait_hdpi
+          export TARGET_SCREEN_WIDTH=1440
+          export TARGET_SCREEN_HEIGHT=3216
           export OF_SCREEN_H=3216
           export OF_STATUS_H=110
           export OF_STATUS_INDENT_LEFT=120
@@ -60,8 +64,8 @@ jobs:
           export FOX_USE_ZSTD_BINARY=1
           set +e
           source build/envsetup.sh
-          lunch fox_op5154l1-eng
           set -e
+          lunch twrp_op5154l1-eng
           mka recoveryimage -j$(nproc --all)
 
       - name: Upload recovery.img

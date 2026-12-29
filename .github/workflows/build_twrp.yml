@@ -66,19 +66,20 @@ jobs:
           set -e
           lunch twrp_op5154l1-eng
           mka recoveryimage -j$(nproc --all)
-          mkdir -p ~/artifact_out ~/zip_unpack
-          unzip -o /home/runner/fox_12.1/out/target/product/op5154l1/OrangeFox-R12.0-Unofficial-op5154l1.zip -d ~/zip_unpack/
-          find ~/zip_unpack/ -type f
-          IMG_FILE=$(find ~/zip_unpack/ -name "*.img" | head -n 1)
-          if [ -n "$IMG_FILE" ]; then
-            cp "$IMG_FILE" ~/artifact_out/OrangeFox-op5154l1.img
-          else
-            cp /home/runner/fox_12.1/out/target/product/op5154l1/OrangeFox-R12.0-Unofficial-op5154l1.zip ~/artifact_out/
-          fi
+          mkdir -p ~/artifact_out
+          OUT_DIR=/home/runner/fox_12.1/out/target/product/op5154l1
+          RAMDISK=$(find "$OUT_DIR" -maxdepth 2 -name "ramdisk-recovery.*" | head -n 1)
+          python3 /home/runner/fox_12.1/system/tools/mkbootimg/mkbootimg.py \
+            --ramdisk "$RAMDISK" \
+            --header_version 4 \
+            --os_version 16.0.0 \
+            --os_patch_level 2099-12 \
+            --output ~/artifact_out/OrangeFox-op5154l1.img
+          cp "$OUT_DIR"/OrangeFox-R12.0-Unofficial-op5154l1.zip ~/artifact_out/
           ls -lh ~/artifact_out/
 
       - name: Upload recovery.img
         uses: actions/upload-artifact@v4
         with:
           name: OrangeFox-OnePlus10Pro-ColorOS16
-          path: ~/artifact_out/OrangeFox-op5154l1.img
+          path: ~/artifact_out/*

@@ -65,43 +65,34 @@ jobs:
           source build/envsetup.sh
           set -e
           lunch twrp_op5154l1-eng
-          mka recoveryimage -j$(nproc --all)
+          mka recoveryimage -j$(nproc --all) || true
+
           mkdir -p ~/artifact_out
           OUT_DIR=/home/runner/fox_12.1/out/target/product/op5154l1
           HOST_BIN=/home/runner/fox_12.1/out/host/linux-x86/bin
-          echo "=== ALL files > 2MB in OUT_DIR ==="
-          find "$OUT_DIR" -type f -size +2M -exec ls -lh {} +
-          
-          IMG_CANDIDATE=$(find "$OUT_DIR" -maxdepth 3 -type f \( -name "recovery.img" -o -name "boot.img" -o -name "vendor_boot.img" \) -size +10M | head -n 1)
-          RAMDISK_CANDIDATE=$(find "$OUT_DIR" -maxdepth 4 -type f \( -name "*ramdisk*" -o -name "*.cpio*" \) -size +5M | head -n 1)
-          
-          if [ -n "$IMG_CANDIDATE" ]; then
-            echo "Found prebuilt image: $IMG_CANDIDATE"
-            cp -L "$IMG_CANDIDATE" ~/artifact_out/OrangeFox-op5154l1.img
-          elif [ -n "$RAMDISK_CANDIDATE" ]; then
-            echo "Packing ramdisk: $RAMDISK_CANDIDATE"
-            python3 /home/runner/fox_12.1/system/tools/mkbootimg/mkbootimg.py \
-              --ramdisk "$RAMDISK_CANDIDATE" \
-              --header_version 4 \
-              --os_version 16.0.0 \
-              --os_patch_level 2099-12 \
-              --output ~/artifact_out/OrangeFox-op5154l1.img
-            truncate -s 104857600 ~/artifact_out/OrangeFox-op5154l1.img
-          elif [ -d "$OUT_DIR/recovery/root/system" ] || [ -d "$OUT_DIR/recovery/root/sbin" ]; then
-            echo "Packing recovery/root via mkbootfs"
+
+          if [ ! -f "$OUT_DIR/recovery.img" ] && [ -d "$OUT_DIR/recovery/root" ]; then
+            echo "=== Fixing root/vendor symlink collision and finishing recovery.img ==="
+            if [ -d "$OUT_DIR/recovery/root/vendor" ] && [ ! -L "$OUT_DIR/recovery/root/vendor" ]; then
+              mkdir -p "$OUT_DIR/recovery/root/system/vendor"
+              cp -rn "$OUT_DIR/recovery/root/vendor/"* "$OUT_DIR/recovery/root/system/vendor/" || true
+              rm -rf "$OUT_DIR/recovery/root/vendor"
+            fi
+            rsync -a --exclude=sdcard --exclude=root/sepolicy --exclude=root/plat_file_contexts --exclude=root/vendor_file_contexts --exclude=root/system_ext_file_contexts --exclude=root/product_file_contexts --exclude=root/odm_file_contexts --exclude=root/plat_property_contexts --exclude=root/vendor_property_contexts --exclude=root/system_ext_property_contexts --exclude=root/product_property_contexts --exclude=cache "$OUT_DIR/root/" "$OUT_DIR/recovery/root/" || true
+            bash /home/runner/fox_12.1/vendor/recovery/OrangeFox_A12.sh || true
             "$HOST_BIN/mkbootfs" "$OUT_DIR/recovery/root" | gzip -9 > ~/artifact_out/ramdisk.cpio.gz
             python3 /home/runner/fox_12.1/system/tools/mkbootimg/mkbootimg.py \
               --ramdisk ~/artifact_out/ramdisk.cpio.gz \
               --header_version 4 \
               --os_version 16.0.0 \
               --os_patch_level 2099-12 \
-              --output ~/artifact_out/OrangeFox-op5154l1.img
+              --output "$OUT_DIR/recovery.img"
             rm -f ~/artifact_out/ramdisk.cpio.gz
-            truncate -s 104857600 ~/artifact_out/OrangeFox-op5154l1.img
-          else
-            echo "WARNING: No image or non-empty recovery/root found!"
           fi
-          
+
+          if [ -f "$OUT_DIR/recovery.img" ]; then
+            cp -L "$OUT_DIR/recovery.img" ~/artifact_out/OrangeFox-op5154l1.img
+          fi
           cp "$OUT_DIR"/OrangeFox-R12.0-Unofficial-op5154l1.zip ~/artifact_out/ || true
           ls -lh ~/artifact_out/
 

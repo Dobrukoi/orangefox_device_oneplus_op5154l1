@@ -71,29 +71,31 @@ jobs:
           OUT_DIR=/home/runner/fox_12.1/out/target/product/op5154l1
           HOST_BIN=/home/runner/fox_12.1/out/host/linux-x86/bin
 
-          if [ ! -f "$OUT_DIR/recovery.img" ] && [ -d "$OUT_DIR/recovery/root" ]; then
-            echo "=== Fixing root/vendor symlink collision and finishing recovery.img ==="
+          if [ -d "$OUT_DIR/recovery/root" ]; then
+            which lz4 >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y lz4)
             if [ -d "$OUT_DIR/recovery/root/vendor" ] && [ ! -L "$OUT_DIR/recovery/root/vendor" ]; then
               mkdir -p "$OUT_DIR/recovery/root/system/vendor"
               cp -rn "$OUT_DIR/recovery/root/vendor/"* "$OUT_DIR/recovery/root/system/vendor/" || true
               rm -rf "$OUT_DIR/recovery/root/vendor"
             fi
             rsync -a --exclude=sdcard --exclude=root/sepolicy --exclude=root/plat_file_contexts --exclude=root/vendor_file_contexts --exclude=root/system_ext_file_contexts --exclude=root/product_file_contexts --exclude=root/odm_file_contexts --exclude=root/plat_property_contexts --exclude=root/vendor_property_contexts --exclude=root/system_ext_property_contexts --exclude=root/product_property_contexts --exclude=cache "$OUT_DIR/root/" "$OUT_DIR/recovery/root/" || true
+
+            export FOX_VENDOR_CMD="Fox_Before_Recovery_Image"
+            export FOX_MANIFEST_VER="12.1"
+            export BOARD_BOOT_HEADER_VERSION="4"
+            export TARGET_ARCH="arm64"
+            export TARGET_RECOVERY_ROOT_OUT="$OUT_DIR/recovery/root"
             bash /home/runner/fox_12.1/vendor/recovery/OrangeFox_A12.sh || true
-            "$HOST_BIN/mkbootfs" "$OUT_DIR/recovery/root" | gzip -9 > ~/artifact_out/ramdisk.cpio.gz
+
+            "$HOST_BIN/mkbootfs" "$OUT_DIR/recovery/root" | lz4 -l -9 > ~/artifact_out/ramdisk.cpio.lz4
             python3 /home/runner/fox_12.1/system/tools/mkbootimg/mkbootimg.py \
-              --ramdisk ~/artifact_out/ramdisk.cpio.gz \
+              --ramdisk ~/artifact_out/ramdisk.cpio.lz4 \
               --header_version 4 \
-              --os_version 16.0.0 \
-              --os_patch_level 2099-12 \
-              --output "$OUT_DIR/recovery.img"
-            rm -f ~/artifact_out/ramdisk.cpio.gz
+              --output ~/artifact_out/OrangeFox-op5154l1.img
+            rm -f ~/artifact_out/ramdisk.cpio.lz4
+            truncate -s 104857600 ~/artifact_out/OrangeFox-op5154l1.img
           fi
 
-          if [ -f "$OUT_DIR/recovery.img" ]; then
-            cp -L "$OUT_DIR/recovery.img" ~/artifact_out/OrangeFox-op5154l1.img
-          fi
-          cp "$OUT_DIR"/OrangeFox-R12.0-Unofficial-op5154l1.zip ~/artifact_out/ || true
           ls -lh ~/artifact_out/
 
       - name: Upload recovery.img

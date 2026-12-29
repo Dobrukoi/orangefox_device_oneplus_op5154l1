@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir -p ~/fox_12.1/device/oneplus/op5154l1
           cp -r "$GITHUB_WORKSPACE/device_tree/"* ~/fox_12.1/device/oneplus/op5154l1/
-          chmod -R 755 ~/fox_12.1/device/oneplus/op5154l1/recovery/root/vendor/bin/
+          chmod -R 755 ~/fox_12.1/device/oneplus/op5154l1/recovery/root/system/vendor/bin/
 
       - name: Build recovery image
         run: |

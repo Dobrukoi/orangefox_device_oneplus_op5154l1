@@ -21,4 +21,57 @@ jobs:
       - name: Checkout device tree
         uses: actions/checkout@v4
         with:
+          path: device_tree
+
+      - name: Sync OrangeFox 12.1 sources
+        run: |
+          git config --global user.name "Dobrukoi"
+          git config --global user.email "dobrukoi@github.com"
+          git clone https://gitlab.com/OrangeFox/sync.git ~/OrangeFox_sync
+          cd ~/OrangeFox_sync
+          ./orangefox_sync.sh --branch 12.1 --path ~/fox_12.1
+          rm -rf ~/fox_12.1/.repo
+
+      - name: Place device tree & prebuilts
+        run: |
+          mkdir -p ~/fox_12.1/device/oneplus/op5154l1
+          cp -r "$GITHUB_WORKSPACE/device_tree/"* ~/fox_12.1/device/oneplus/op5154l1/
+          chmod -R 755 ~/fox_12.1/device/oneplus/op5154l1/recovery/root/vendor/bin/
+
+      - name: Build recovery image
+        run: |
+          cd ~/fox_12.1
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export FOX_BUILD_DEVICE=op5154l1
+          export OF_MAINTAINER="Dobrukoi"
+          export TW_THEME=portrait_hdpi
+          export TARGET_SCREEN_WIDTH=1440
+          export TARGET_SCREEN_HEIGHT=3216
+          export OF_SCREEN_H=3216
+          export OF_STATUS_H=110
+          export OF_STATUS_INDENT_LEFT=120
+          export OF_STATUS_INDENT_RIGHT=48
+          export OF_HIDE_NOTCH=1
+          export OF_CLOCK_POS=1
+          export OF_USE_GREEN_LED=0
+          export FOX_ENABLE_APP_MANAGER=1
+          export FOX_USE_BASH_SHELL=1
+          export FOX_ASH_IS_BASH=1
+          export FOX_USE_TAR_BINARY=1
+          export FOX_USE_SED_BINARY=1
+          export FOX_USE_XZ_UTILS=1
+          export FOX_USE_ZSTD_BINARY=1
+          set +e
+          source build/envsetup.sh
+          set -e
+          lunch twrp_op5154l1-eng
+          mka recoveryimage -j$(nproc --all)
+          mkdir -p ~/artifact_out
+          cp -L ~/fox_12.1/out/target/product/op5154l1/OrangeFox-R12.0-Unofficial-op5154l1.img ~/artifact_out/OrangeFox-op5154l1.img 2>/dev/null || cp -L ~/fox_12.1/out/target/product/op5154l1/recovery.img ~/artifact_out/OrangeFox-op5154l1.img
+          ls -lh ~/artifact_out/
+
+      - name: Upload recovery.img
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-OnePlus10Pro-ColorOS16
           path: ~/artifact_out/OrangeFox-op5154l1.img

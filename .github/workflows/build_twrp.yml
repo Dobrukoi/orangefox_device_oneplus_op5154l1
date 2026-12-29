@@ -1,4 +1,4 @@
-﻿name: Build OrangeFox Recovery (OnePlus 10 Pro ColorOS 16)
+name: Build OrangeFox Recovery (OnePlus 10 Pro ColorOS 16)
 
 on:
   workflow_dispatch:

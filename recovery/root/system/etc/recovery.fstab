@@ -1,4 +1,4 @@
-﻿/system          erofs     system                                          flags=display="System";logical;slotselect
+/system          erofs     system                                          flags=display="System";logical;slotselect
 /system          ext4      system                                          flags=display="System";logical;slotselect
 /system_ext      erofs     system_ext                                      flags=display="System_ext";logical;slotselect
 /system_ext      ext4      system_ext                                      flags=display="System_ext";logical;slotselect

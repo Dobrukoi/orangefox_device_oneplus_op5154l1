@@ -1,4 +1,4 @@
-﻿on early-init
+on early-init
     insmod /vendor/lib/modules/qsee_ipc_irq_bridge.ko
     insmod /vendor/lib/modules/qseecom-mod.ko
     insmod /vendor/lib/modules/spcom.ko

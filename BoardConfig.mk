@@ -1,4 +1,4 @@
-﻿DEVICE_PATH := device/oneplus/op5154l1
+DEVICE_PATH := device/oneplus/op5154l1
 
 TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-a

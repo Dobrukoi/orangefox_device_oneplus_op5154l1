@@ -66,9 +66,15 @@ jobs:
           set -e
           lunch twrp_op5154l1-eng
           mka recoveryimage -j$(nproc --all)
-          mkdir -p ~/artifact_out
-          unzip -o /home/runner/fox_12.1/out/target/product/op5154l1/OrangeFox-R12.0-Unofficial-op5154l1.zip recovery.img -d ~/artifact_out/
-          mv ~/artifact_out/recovery.img ~/artifact_out/OrangeFox-op5154l1.img
+          mkdir -p ~/artifact_out ~/zip_unpack
+          unzip -o /home/runner/fox_12.1/out/target/product/op5154l1/OrangeFox-R12.0-Unofficial-op5154l1.zip -d ~/zip_unpack/
+          find ~/zip_unpack/ -type f
+          IMG_FILE=$(find ~/zip_unpack/ -name "*.img" | head -n 1)
+          if [ -n "$IMG_FILE" ]; then
+            cp "$IMG_FILE" ~/artifact_out/OrangeFox-op5154l1.img
+          else
+            cp /home/runner/fox_12.1/out/target/product/op5154l1/OrangeFox-R12.0-Unofficial-op5154l1.zip ~/artifact_out/
+          fi
           ls -lh ~/artifact_out/
 
       - name: Upload recovery.img

@@ -34,7 +34,7 @@ jobs:
         run: |
           git config --global user.name "Dobrukoi"
           git config --global user.email "dobrukoi@github.com"
-          git clone https://gitlab.com/OrangeFox/sync.git ~/OrangeFox_sync
+          git clone https://gitlab.com ~/OrangeFox_sync
           cd ~/OrangeFox_sync
           ./orangefox_sync.sh --branch 14.1 --path ~/fox_14.1
           rm -rf ~/fox_14.1/.repo
@@ -48,16 +48,17 @@ jobs:
       - name: Build recovery image
         run: |
           cd ~/fox_14.1
+          find ~/fox_14.1/bootable/recovery/crypto/ -name "*.cpp" -exec sed -i 's/"android\.hardware\.keymaster"/"android.hardware.keymaster.disabled"/g' {} + || true
           export ALLOW_MISSING_DEPENDENCIES=true
           export FOX_BUILD_DEVICE=op5154l1
           export OF_MAINTAINER="Dobrukoi"
           export TW_THEME=portrait_hdpi
-          export TARGET_SCREEN_WIDTH=1440
-          export TARGET_SCREEN_HEIGHT=3216
-          export OF_SCREEN_H=3216
-          export OF_STATUS_H=110
-          export OF_STATUS_INDENT_LEFT=120
-          export OF_STATUS_INDENT_RIGHT=48
+          export TARGET_SCREEN_WIDTH=1080
+          export TARGET_SCREEN_HEIGHT=2412
+          export OF_SCREEN_H=2412
+          export OF_STATUS_H=95
+          export OF_STATUS_INDENT_LEFT=90
+          export OF_STATUS_INDENT_RIGHT=36
           export OF_HIDE_NOTCH=1
           export OF_CLOCK_POS=1
           export OF_USE_GREEN_LED=0

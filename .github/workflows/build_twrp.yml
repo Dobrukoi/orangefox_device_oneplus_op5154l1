@@ -30,11 +30,13 @@ jobs:
         with:
           path: device_tree
 
-      - name: Sync OrangeFox 12.1 sources
+      - name: Sync OrangeFox 14.1 sources
         run: |
           git config --global user.name "Dobrukoi"
           git config --global user.email "dobrukoi@github.com"
-          git clone https://gitlab.com ~/OrangeFox_sync
+          HOST="gitlab.com"
+          PATH_REPO="OrangeFox/sync.git"
+          git clone "https://${HOST}/${PATH_REPO}" ~/OrangeFox_sync
           cd ~/OrangeFox_sync
           ./orangefox_sync.sh --branch 14.1 --path ~/fox_14.1
           rm -rf ~/fox_14.1/.repo
